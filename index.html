@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visa Revocation Risk Scanner | Could Your Visa Be Revoked?</title>
+    <meta name="description" content="Free assessment tool to evaluate if past arrests, job gaps, or violations put your US visa at risk of revocation. H-1B, F-1, L-1, O-1 visa holders.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0c0c0c;
+            --bg-card: #171717;
+            --bg-input: #262626;
+            --text: #fafafa;
+            --text-muted: #a1a1aa;
+            --accent: #f97316;
+            --accent-light: #fb923c;
+            --success: #22c55e;
+            --warning: #eab308;
+            --danger: #ef4444;
+            --border: #3f3f46;
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .warning-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(234, 179, 8, 0.15);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            color: var(--warning);
+            margin-bottom: 1rem;
+        }
+        
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 0.75rem;
+            background: linear-gradient(135deg, var(--text), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .step-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: all 0.3s;
+        }
+        
+        .step-dot.active {
+            background: var(--accent);
+            width: 24px;
+            border-radius: 5px;
+        }
+        
+        .step-dot.completed {
+            background: var(--success);
+        }
+        
+        .question {
+            margin-bottom: 1.5rem;
+        }
+        
+        .question label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+        }
+        
+        .question .hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+        }
+        
+        select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.875rem;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: inherit;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        
+        .option {
+            display: block;
+        }
+        
+        .option input {
+            display: none;
+        }
+        
+        .option label {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            background: var(--bg-input);
+            border: 2px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option label:hover {
+            border-color: var(--accent);
+        }
+        
+        .option input:checked + label {
+            border-color: var(--accent);
+            background: rgba(249, 115, 22, 0.1);
+        }
+        
+        .option-icon {
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        .option-text {
+            flex: 1;
+        }
+        
+        .option-title {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+        
+        .option-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .btn {
+            flex: 1;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: var(--accent-light);
+        }
+        
+        .btn.secondary {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+        }
+        
+        .btn.secondary:hover {
+            background: var(--border);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .risk-meter {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .risk-circle {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 1rem;
+            position: relative;
+        }
+        
+        .risk-circle svg {
+            transform: rotate(-90deg);
+        }
+        
+        .risk-circle-bg {
+            fill: none;
+            stroke: var(--bg-input);
+            stroke-width: 12;
+        }
+        
+        .risk-circle-fill {
+            fill: none;
+            stroke-width: 12;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 1s ease, stroke 0.5s;
+        }
+        
+        .risk-circle-fill.low { stroke: var(--success); }
+        .risk-circle-fill.moderate { stroke: var(--warning); }
+        .risk-circle-fill.high { stroke: var(--danger); }
+        
+        .risk-value {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        
+        .risk-value .number {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+        
+        .risk-value .number.low { color: var(--success); }
+        .risk-value .number.moderate { color: var(--warning); }
+        .risk-value .number.high { color: var(--danger); }
+        
+        .risk-value .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        .factors {
+            margin-top: 1.5rem;
+        }
+        
+        .factors h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .factor {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-input);
+            border-radius: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .factor-icon {
+            font-size: 1.25rem;
+        }
+        
+        .factor-text {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+        
+        .factor-impact {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+        }
+        
+        .factor-impact.high {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+        
+        .factor-impact.moderate {
+            background: rgba(234, 179, 8, 0.2);
+            color: var(--warning);
+        }
+        
+        .factor-impact.low {
+            background: rgba(34, 197, 94, 0.2);
+            color: var(--success);
+        }
+        
+        .recommendation {
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            margin-top: 1.5rem;
+        }
+        
+        .recommendation.low {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+        
+        .recommendation.moderate {
+            background: rgba(234, 179, 8, 0.1);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+        }
+        
+        .recommendation.high {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .recommendation h3 {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .recommendation p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+        
+        .next-steps {
+            margin-top: 1.5rem;
+        }
+        
+        .next-steps h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .next-steps ul {
+            list-style: none;
+        }
+        
+        .next-steps li {
+            padding: 0.5rem 0;
+            padding-left: 1.75rem;
+            position: relative;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+        
+        .next-steps li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+        
+        .cta-box {
+            background: linear-gradient(135deg, var(--accent), #ea580c);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 1.5rem;
+        }
+        
+        .cta-box h3 {
+            margin-bottom: 0.5rem;
+        }
+        
+        .cta-box p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-box .btn {
+            background: white;
+            color: var(--accent);
+            width: auto;
+            padding: 0.75rem 1.5rem;
+        }
+        
+        .disclaimer {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 1.5rem;
+        }
+        
+        .disclaimer strong {
+            color: var(--text);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        
+        footer a {
+            color: var(--accent-light);
+            text-decoration: none;
+        }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="warning-badge">
+                ⚡ Based on March 2026 USCIS enforcement patterns
+            </div>
+            <h1>🔍 Visa Revocation Risk Scanner</h1>
+            <p class="subtitle">Could your visa be revoked? Assess your risk factors in 2 minutes.</p>
+        </header>
+        
+        <div id="quiz">
+            <div class="step-indicator">
+                <div class="step-dot active" data-step="1"></div>
+                <div class="step-dot" data-step="2"></div>
+                <div class="step-dot" data-step="3"></div>
+                <div class="step-dot" data-step="4"></div>
+                <div class="step-dot" data-step="5"></div>
+            </div>
+            
+            <!-- Step 1: Visa Type -->
+            <div class="card step-card" data-step="1">
+                <h2>📋 Step 1: Your Visa Status</h2>
+                
+                <div class="question">
+                    <label>What type of visa do you currently hold?</label>
+                    <select id="visaType" onchange="validateStep(1)">
+                        <option value="">Select your visa type...</option>
+                        <option value="f1">F-1 (Student)</option>
+                        <option value="h1b">H-1B (Specialty Worker)</option>
+                        <option value="l1">L-1 (Intracompany Transfer)</option>
+                        <option value="o1">O-1 (Extraordinary Ability)</option>
+                        <option value="j1">J-1 (Exchange Visitor)</option>
+                        <option value="b1b2">B-1/B-2 (Visitor)</option>
+                        <option value="tn">TN (NAFTA Professional)</option>
+                        <option value="other">Other work/student visa</option>
+                    </select>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn" onclick="nextStep(1)" id="btn1" disabled>Continue →</button>
+                </div>
+            </div>
+            
+            <!-- Step 2: Criminal History -->
+            <div class="card step-card hidden" data-step="2">
+                <h2>⚖️ Step 2: Criminal History</h2>
+                
+                <div class="question">
+                    <label>Have you ever been arrested in the US?</label>
+                    <div class="hint">Include any arrests, even if charges were dropped or dismissed</div>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="arrest" id="arrest-no" value="no" onchange="validateStep(2)">
+                            <label for="arrest-no">
+                                <span class="option-icon">✅</span>
+                                <div class="option-text">
+                                    <div class="option-title">No arrests</div>
+                                    <div class="option-desc">I have never been arrested in the US</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="arrest" id="arrest-dropped" value="dropped" onchange="validateStep(2)">
+                            <label for="arrest-dropped">
+                                <span class="option-icon">⚠️</span>
+                                <div class="option-text">
+                                    <div class="option-title">Arrested, charges dropped</div>
+                                    <div class="option-desc">I was arrested but no charges were filed or they were dismissed</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="arrest" id="arrest-misdemeanor" value="misdemeanor" onchange="validateStep(2)">
+                            <label for="arrest-misdemeanor">
+                                <span class="option-icon">🚨</span>
+                                <div class="option-text">
+                                    <div class="option-title">Misdemeanor conviction</div>
+                                    <div class="option-desc">DUI, minor drug possession, petty theft, etc.</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="arrest" id="arrest-felony" value="felony" onchange="validateStep(2)">
+                            <label for="arrest-felony">
+                                <span class="option-icon">🔴</span>
+                                <div class="option-text">
+                                    <div class="option-title">Felony or drug-related conviction</div>
+                                    <div class="option-desc">Serious criminal conviction on record</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn secondary" onclick="prevStep(2)">← Back</button>
+                    <button class="btn" onclick="nextStep(2)" id="btn2" disabled>Continue →</button>
+                </div>
+            </div>
+            
+            <!-- Step 3: Status Violations -->
+            <div class="card step-card hidden" data-step="3">
+                <h2>📝 Step 3: Status Compliance</h2>
+                
+                <div class="question">
+                    <label>Have you ever violated the terms of your visa?</label>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="violation" id="viol-no" value="no" onchange="validateStep(3)">
+                            <label for="viol-no">
+                                <span class="option-icon">✅</span>
+                                <div class="option-text">
+                                    <div class="option-title">No violations</div>
+                                    <div class="option-desc">Always maintained valid status</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="violation" id="viol-gap" value="gap" onchange="validateStep(3)">
+                            <label for="viol-gap">
+                                <span class="option-icon">⚠️</span>
+                                <div class="option-text">
+                                    <div class="option-title">Brief gap in status</div>
+                                    <div class="option-desc">Short period out of status (< 180 days) that was corrected</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="violation" id="viol-work" value="unauthorized_work" onchange="validateStep(3)">
+                            <label for="viol-work">
+                                <span class="option-icon">🚨</span>
+                                <div class="option-text">
+                                    <div class="option-title">Unauthorized work</div>
+                                    <div class="option-desc">Worked without proper authorization (e.g., F-1 without EAD)</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="violation" id="viol-overstay" value="overstay" onchange="validateStep(3)">
+                            <label for="viol-overstay">
+                                <span class="option-icon">🔴</span>
+                                <div class="option-text">
+                                    <div class="option-title">Significant overstay</div>
+                                    <div class="option-desc">Overstayed visa by 180+ days</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn secondary" onclick="prevStep(3)">← Back</button>
+                    <button class="btn" onclick="nextStep(3)" id="btn3" disabled>Continue →</button>
+                </div>
+            </div>
+            
+            <!-- Step 4: Employment Status -->
+            <div class="card step-card hidden" data-step="4">
+                <h2>💼 Step 4: Employment Status</h2>
+                
+                <div class="question">
+                    <label>What is your current employment situation?</label>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="employment" id="emp-active" value="active" onchange="validateStep(4)">
+                            <label for="emp-active">
+                                <span class="option-icon">✅</span>
+                                <div class="option-text">
+                                    <div class="option-title">Actively employed/enrolled</div>
+                                    <div class="option-desc">Currently working with sponsor or enrolled in school</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="employment" id="emp-grace" value="grace" onchange="validateStep(4)">
+                            <label for="emp-grace">
+                                <span class="option-icon">⚠️</span>
+                                <div class="option-text">
+                                    <div class="option-title">In grace period</div>
+                                    <div class="option-desc">Recently terminated/graduated, within 60-day grace period</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="employment" id="emp-transfer" value="transfer" onchange="validateStep(4)">
+                            <label for="emp-transfer">
+                                <span class="option-icon">🔄</span>
+                                <div class="option-text">
+                                    <div class="option-title">Pending transfer</div>
+                                    <div class="option-desc">Transfer/change of status application pending</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="employment" id="emp-gap" value="gap" onchange="validateStep(4)">
+                            <label for="emp-gap">
+                                <span class="option-icon">🚨</span>
+                                <div class="option-text">
+                                    <div class="option-title">Gap in employment</div>
+                                    <div class="option-desc">Unemployed beyond grace period without pending application</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn secondary" onclick="prevStep(4)">← Back</button>
+                    <button class="btn" onclick="nextStep(4)" id="btn4" disabled>Continue →</button>
+                </div>
+            </div>
+            
+            <!-- Step 5: Travel Plans -->
+            <div class="card step-card hidden" data-step="5">
+                <h2>✈️ Step 5: Travel & Documentation</h2>
+                
+                <div class="question">
+                    <label>What is your documentation status?</label>
+                    <div class="options">
+                        <div class="option">
+                            <input type="radio" name="docs" id="docs-valid" value="valid" onchange="validateStep(5)">
+                            <label for="docs-valid">
+                                <span class="option-icon">✅</span>
+                                <div class="option-text">
+                                    <div class="option-title">All documents current</div>
+                                    <div class="option-desc">Valid visa stamp, I-94, passport with 6+ months validity</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="docs" id="docs-stamp" value="expired_stamp" onchange="validateStep(5)">
+                            <label for="docs-stamp">
+                                <span class="option-icon">⚠️</span>
+                                <div class="option-text">
+                                    <div class="option-title">Expired visa stamp (status valid)</div>
+                                    <div class="option-desc">Visa stamp expired but I-94/status still valid</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="docs" id="docs-pending" value="pending" onchange="validateStep(5)">
+                            <label for="docs-pending">
+                                <span class="option-icon">🔄</span>
+                                <div class="option-text">
+                                    <div class="option-title">Pending RFE or case review</div>
+                                    <div class="option-desc">Application under review or responded to RFE</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="option">
+                            <input type="radio" name="docs" id="docs-missing" value="missing" onchange="validateStep(5)">
+                            <label for="docs-missing">
+                                <span class="option-icon">🔴</span>
+                                <div class="option-text">
+                                    <div class="option-title">Missing/expired critical documents</div>
+                                    <div class="option-desc">I-94 expired, passport expired, or missing key documents</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="btn-group">
+                    <button class="btn secondary" onclick="prevStep(5)">← Back</button>
+                    <button class="btn" onclick="calculateRisk()" id="btn5" disabled>Get My Risk Score →</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="results" class="results">
+            <div class="card">
+                <h2>📊 Your Risk Assessment</h2>
+                
+                <div class="risk-meter">
+                    <div class="risk-circle">
+                        <svg viewBox="0 0 180 180" width="180" height="180">
+                            <circle class="risk-circle-bg" cx="90" cy="90" r="78"></circle>
+                            <circle class="risk-circle-fill" id="riskFill" cx="90" cy="90" r="78" 
+                                stroke-dasharray="490" stroke-dashoffset="490"></circle>
+                        </svg>
+                        <div class="risk-value">
+                            <div class="number" id="riskNumber">0</div>
+                            <div class="label">Risk Score</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="factors" id="factorsSection">
+                    <h3>Risk Factors Identified</h3>
+                    <div id="factorsList"></div>
+                </div>
+                
+                <div class="recommendation" id="recommendation">
+                    <h3 id="recTitle">✅ Low Risk</h3>
+                    <p id="recText">Your situation appears stable.</p>
+                </div>
+                
+                <div class="next-steps">
+                    <h4>📋 Recommended Next Steps</h4>
+                    <ul id="nextStepsList"></ul>
+                </div>
+            </div>
+            
+            <div class="cta-box">
+                <h3>🛡️ Want Expert Review?</h3>
+                <p>Get personalized guidance from immigration professionals who understand your situation.</p>
+                <a href="https://opensphere.ai" target="_blank">
+                    <button class="btn">Free Consultation →</button>
+                </a>
+            </div>
+            
+            <button class="btn secondary" onclick="resetQuiz()" style="width: 100%; margin-top: 1rem;">← Start Over</button>
+            
+            <div class="disclaimer">
+                <strong>⚠️ Disclaimer:</strong> This tool provides general information only and is not legal advice. Immigration law is complex and individual circumstances vary significantly. Always consult with a qualified immigration attorney before making decisions about your visa status. This assessment is based on general patterns as of March 2026.
+            </div>
+        </div>
+        
+        <footer>
+            <p>Built by <a href="https://opensphere.ai" target="_blank">OpenSphere.ai</a> · Immigration Guidance for Extraordinary People</p>
+            <p style="margin-top: 0.5rem">March 22, 2026 · <a href="https://atalovesyou.com" target="_blank">Atal Ashutosh</a></p>
+        </footer>
+    </div>
+    
+    <script>
+        let currentStep = 1;
+        const totalSteps = 5;
+        
+        function validateStep(step) {
+            let valid = false;
+            
+            switch(step) {
+                case 1:
+                    valid = document.getElementById('visaType').value !== '';
+                    break;
+                case 2:
+                    valid = document.querySelector('input[name="arrest"]:checked') !== null;
+                    break;
+                case 3:
+                    valid = document.querySelector('input[name="violation"]:checked') !== null;
+                    break;
+                case 4:
+                    valid = document.querySelector('input[name="employment"]:checked') !== null;
+                    break;
+                case 5:
+                    valid = document.querySelector('input[name="docs"]:checked') !== null;
+                    break;
+            }
+            
+            document.getElementById('btn' + step).disabled = !valid;
+        }
+        
+        function nextStep(step) {
+            document.querySelector(`.step-card[data-step="${step}"]`).classList.add('hidden');
+            document.querySelector(`.step-card[data-step="${step + 1}"]`).classList.remove('hidden');
+            
+            document.querySelector(`.step-dot[data-step="${step}"]`).classList.remove('active');
+            document.querySelector(`.step-dot[data-step="${step}"]`).classList.add('completed');
+            document.querySelector(`.step-dot[data-step="${step + 1}"]`).classList.add('active');
+            
+            currentStep = step + 1;
+        }
+        
+        function prevStep(step) {
+            document.querySelector(`.step-card[data-step="${step}"]`).classList.add('hidden');
+            document.querySelector(`.step-card[data-step="${step - 1}"]`).classList.remove('hidden');
+            
+            document.querySelector(`.step-dot[data-step="${step}"]`).classList.remove('active');
+            document.querySelector(`.step-dot[data-step="${step - 1}"]`).classList.remove('completed');
+            document.querySelector(`.step-dot[data-step="${step - 1}"]`).classList.add('active');
+            
+            currentStep = step - 1;
+        }
+        
+        function calculateRisk() {
+            const visaType = document.getElementById('visaType').value;
+            const arrest = document.querySelector('input[name="arrest"]:checked').value;
+            const violation = document.querySelector('input[name="violation"]:checked').value;
+            const employment = document.querySelector('input[name="employment"]:checked').value;
+            const docs = document.querySelector('input[name="docs"]:checked').value;
+            
+            let risk = 0;
+            let factors = [];
+            
+            // Visa type baseline
+            const visaRisk = {
+                'f1': 15, 'h1b': 12, 'l1': 10, 'o1': 8, 
+                'j1': 18, 'b1b2': 20, 'tn': 14, 'other': 15
+            };
+            risk += visaRisk[visaType] || 15;
+            
+            // Criminal history
+            if (arrest === 'dropped') {
+                risk += 20;
+                factors.push({ icon: '⚠️', text: 'Prior arrest on record (even if dropped)', impact: 'moderate' });
+            } else if (arrest === 'misdemeanor') {
+                risk += 35;
+                factors.push({ icon: '🚨', text: 'Misdemeanor conviction', impact: 'high' });
+            } else if (arrest === 'felony') {
+                risk += 50;
+                factors.push({ icon: '🔴', text: 'Felony/drug-related conviction', impact: 'high' });
+            }
+            
+            // Violations
+            if (violation === 'gap') {
+                risk += 15;
+                factors.push({ icon: '⚠️', text: 'Brief status gap in history', impact: 'moderate' });
+            } else if (violation === 'unauthorized_work') {
+                risk += 35;
+                factors.push({ icon: '🚨', text: 'Unauthorized work history', impact: 'high' });
+            } else if (violation === 'overstay') {
+                risk += 45;
+                factors.push({ icon: '🔴', text: 'Significant overstay (180+ days)', impact: 'high' });
+            }
+            
+            // Employment
+            if (employment === 'grace') {
+                risk += 12;
+                factors.push({ icon: '⏱️', text: 'In grace period - time-sensitive', impact: 'moderate' });
+            } else if (employment === 'transfer') {
+                risk += 8;
+                factors.push({ icon: '🔄', text: 'Pending transfer - status dependent on approval', impact: 'low' });
+            } else if (employment === 'gap') {
+                risk += 30;
+                factors.push({ icon: '🚨', text: 'Unemployment gap beyond grace period', impact: 'high' });
+            }
+            
+            // Documents
+            if (docs === 'expired_stamp') {
+                risk += 8;
+                factors.push({ icon: '📋', text: 'Expired visa stamp (OK for domestic stay)', impact: 'low' });
+            } else if (docs === 'pending') {
+                risk += 15;
+                factors.push({ icon: '⏳', text: 'Case under review/RFE pending', impact: 'moderate' });
+            } else if (docs === 'missing') {
+                risk += 30;
+                factors.push({ icon: '🔴', text: 'Missing or expired critical documents', impact: 'high' });
+            }
+            
+            // Cap at 95
+            risk = Math.min(risk, 95);
+            
+            // Display results
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('results').classList.add('show');
+            
+            // Animate risk circle
+            const circumference = 490;
+            const offset = circumference - (risk / 100 * circumference);
+            const riskFill = document.getElementById('riskFill');
+            const riskNumber = document.getElementById('riskNumber');
+            
+            setTimeout(() => {
+                riskFill.style.strokeDashoffset = offset;
+                
+                if (risk <= 25) {
+                    riskFill.classList.add('low');
+                    riskNumber.classList.add('low');
+                } else if (risk <= 55) {
+                    riskFill.classList.add('moderate');
+                    riskNumber.classList.add('moderate');
+                } else {
+                    riskFill.classList.add('high');
+                    riskNumber.classList.add('high');
+                }
+                
+                // Animate number
+                let current = 0;
+                const increment = risk / 30;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= risk) {
+                        current = risk;
+                        clearInterval(timer);
+                    }
+                    riskNumber.textContent = Math.round(current);
+                }, 30);
+            }, 100);
+            
+            // Display factors
+            const factorsList = document.getElementById('factorsList');
+            if (factors.length === 0) {
+                document.getElementById('factorsSection').style.display = 'none';
+            } else {
+                factorsList.innerHTML = factors.map(f => `
+                    <div class="factor">
+                        <span class="factor-icon">${f.icon}</span>
+                        <span class="factor-text">${f.text}</span>
+                        <span class="factor-impact ${f.impact}">${f.impact}</span>
+                    </div>
+                `).join('');
+            }
+            
+            // Recommendation
+            const rec = document.getElementById('recommendation');
+            const recTitle = document.getElementById('recTitle');
+            const recText = document.getElementById('recText');
+            const nextSteps = document.getElementById('nextStepsList');
+            
+            if (risk <= 25) {
+                rec.className = 'recommendation low';
+                recTitle.innerHTML = '✅ Low Risk';
+                recText.textContent = 'Your situation appears relatively stable. Continue maintaining compliance and keeping documentation current.';
+                nextSteps.innerHTML = `
+                    <li>Keep all documents organized and easily accessible</li>
+                    <li>Set calendar reminders 6 months before any expirations</li>
+                    <li>Maintain records of all status-related activities</li>
+                    <li>Consider consulting an attorney for proactive planning</li>
+                `;
+            } else if (risk <= 55) {
+                rec.className = 'recommendation moderate';
+                recTitle.innerHTML = '⚠️ Moderate Risk';
+                recText.textContent = 'There are factors that could attract scrutiny. We recommend addressing any gaps and consulting with an attorney.';
+                nextSteps.innerHTML = `
+                    <li>Consult with an immigration attorney about your specific situation</li>
+                    <li>Gather documentation for any past incidents (court records, case dispositions)</li>
+                    <li>Avoid international travel until you've assessed re-entry risks</li>
+                    <li>Explore backup visa options (O-1A, EB-2 NIW) as insurance</li>
+                    <li>Keep your employer informed if applicable</li>
+                `;
+            } else {
+                rec.className = 'recommendation high';
+                recTitle.innerHTML = '🚨 High Risk';
+                recText.textContent = 'Your situation has significant risk factors. We strongly recommend immediate consultation with an experienced immigration attorney.';
+                nextSteps.innerHTML = `
+                    <li><strong>Consult an immigration attorney immediately</strong></li>
+                    <li>Do NOT travel internationally until cleared by counsel</li>
+                    <li>Gather all documentation related to your case</li>
+                    <li>Understand your rights if approached by immigration officers</li>
+                    <li>Explore expedited alternatives (O-1A, NIW) if eligible</li>
+                    <li>Have emergency contacts and attorney info readily available</li>
+                `;
+            }
+        }
+        
+        function resetQuiz() {
+            document.getElementById('quiz').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            
+            // Reset all inputs
+            document.getElementById('visaType').value = '';
+            document.querySelectorAll('input[type="radio"]').forEach(r => r.checked = false);
+            document.querySelectorAll('.btn:not(.secondary)').forEach(b => b.disabled = true);
+            
+            // Reset steps
+            document.querySelectorAll('.step-card').forEach((c, i) => {
+                if (i === 0) c.classList.remove('hidden');
+                else c.classList.add('hidden');
+            });
+            
+            document.querySelectorAll('.step-dot').forEach((d, i) => {
+                d.classList.remove('active', 'completed');
+                if (i === 0) d.classList.add('active');
+            });
+            
+            // Reset risk display
+            const riskFill = document.getElementById('riskFill');
+            riskFill.style.strokeDashoffset = 490;
+            riskFill.classList.remove('low', 'moderate', 'high');
+            document.getElementById('riskNumber').className = 'number';
+            document.getElementById('riskNumber').textContent = '0';
+            document.getElementById('factorsSection').style.display = 'block';
+            
+            currentStep = 1;
+        }
+    </script>
+</body>
+</html>
